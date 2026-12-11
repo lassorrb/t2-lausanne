@@ -134,9 +134,10 @@ input,textarea{font-family:inherit;touch-action:manipulation}
 .st-z{background:var(--s2);color:var(--sub);border-color:var(--rim2)}
 
 .rc-right{display:flex;align-items:center;padding:0 10px;flex-shrink:0}
-.dring{width:30px;height:30px;border-radius:50%;border:2px solid var(--rim2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .14s;flex-shrink:0}
-.dring.on{background:var(--i);border-color:var(--i)}
-.dring.on::after{content:'✓';color:#000;font-size:14px;font-weight:900}
+.dring{position:relative;width:52px;height:52px;border-radius:50%;border:3px solid #ffffff;background:rgba(255,255,255,.12);box-shadow:0 0 0 2px rgba(0,240,144,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .14s;flex-shrink:0;touch-action:manipulation}
+.dring::before{content:'';position:absolute;inset:-10px}
+.dring.on{background:var(--i);border-color:var(--i);box-shadow:0 0 0 3px rgba(0,240,144,.4)}
+.dring.on::after{content:'✓';color:#000;font-size:30px;font-weight:900;line-height:1}
 
 .ep{border-top:1px solid var(--rim);padding:11px;display:none;flex-direction:column;gap:8px}
 .ep.open{display:flex}
@@ -421,14 +422,15 @@ const STOPS=[
   {id:630,n:"Cabinet Vét. des Lilas",a:"Ch. des Eperleires 38, 1685 Villariaz",note:"Eingang beim Parkplatz, hohe Mauer, Proben vor Türe im Kasten"},
   {id:631,n:"Vet For Vets Sàrl",a:"Chemin des Eperleires 38, 1685 Villariaz",note:""},
   {id:640,n:"LNA Cabinet Vét. Sàrl",a:"Chemin du Dévin 4, 1681 Billens",note:"Briefkasten"},
-  {id:650,n:"Jacques Bosson",a:"Route des Echervettes 7, 1680 Romont FR",note:"Brief-/Milchkasten"},
+  {id:650,n:"Bovi-Swiss Sàrl (nouveau client)",a:"Route des Echervettes 7, 1680 Romont FR",note:"In die grüne Kiste vor der Tür (caisse verte devant la porte)"},
+  {id:655,n:"Vetoglanois (nouveau client)",a:"Rte de Billens 14, 1680 Romont",note:"Brief-/Milchkasten (boîte aux lettres, sur le parking)"},
   {id:660,n:"Claude Schneider",a:"Impasse la Croix 29, 1680 Berlens",note:"Kritischer Kunde – Brief-/Milchkasten"}
 ];
 const SM=Object.fromEntries(STOPS.map(s=>[s.id,s]));
 const VIDS=new Set(STOPS.map(s=>s.id));
 
 /* Tour 312 — stops pouvant avoir K/V (grille rapide) */
-const T312=[1,2,70,80,120,160,180,220,270,280,290,300,310,320,340,360,370,
+const T312=[1,2,70,80,120,135,160,180,220,270,280,290,300,310,320,340,360,370,
             380,410,420,430,440,470,480,490,500,520,540,550,600,630];
 
 /* ════════════════════════════════════════════════════
