@@ -834,12 +834,13 @@ function waTextIdexx(){
 
 /* ─── Résumé labos spéciaux (K / LV) — totalement séparé ─── */
 function waLineSpec(s){
+  if(!special.has(s.id)) return null;
   const d=dat[s.id]||{i:0,k:0,v:0,gp:0,kp:false};
-  if(d.kp) return null;
+  if(d.kp) return s.id+'/kp';
   const p=[];
   if((d.k||0)>0) p.push('K'+d.k);
   if((d.v||0)>0) p.push('LV'+d.v);
-  if(!p.length) return null;
+  if(!p.length) return s.id+'/kp';
   return s.id+'/'+p.join('/');
 }
 function waTextSpec(){
@@ -886,7 +887,7 @@ function renderSum(){
     const div=document.createElement('div');
     const d=dat[o.s.id]||{};
     const hasI=(d.i||0)>0&&!inSpOnly(o.s.id);
-    div.className=hasI?'wb':'wy';
+    div.className=/\/kp$/.test(o.line)?'wkp':(hasI?'wb':'wy');
     div.textContent=o.line;
     wbs.appendChild(div);
   });
