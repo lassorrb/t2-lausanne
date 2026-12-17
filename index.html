@@ -318,7 +318,6 @@ input,textarea{font-family:inherit;touch-action:manipulation}
     <button class="btn bi" style="flex:1" onclick="mapsAll()">🗺 GPS Tournée</button>
     <button class="btn ba" id="btn-next" onclick="suivant()">Suivant →</button>
   </div>
-  <div id="pk-tour"></div>
   <div class="lbl" id="tour-lbl">Stops</div>
   <div class="rcards" id="rcards"></div>
 </div>
@@ -1097,10 +1096,8 @@ function pkItems(withDel){
 }
 function renderPk(){
   const n=Object.keys(parcels).filter(id=>SM[id]).length;
-  const np=Object.keys(parcels).filter(id=>SM[id]&&!parcels[id]).length;
-  const cfg=document.getElementById('pk-cfg'), tr=document.getElementById('pk-tour');
+  const cfg=document.getElementById('pk-cfg');
   if(cfg) cfg.innerHTML=n?pkItems(true):'<span style="font-size:12px;color:var(--sub)">Aucun colis en attente.</span>';
-  if(tr)  tr.innerHTML=n?'<div class="pk-hd">📦 Colis à remettre ('+np+')</div><div class="pk-list" style="margin-bottom:10px">'+pkItems(false)+'</div>':'';
 }
 
 /* ════════════════════════════════════════════════════
