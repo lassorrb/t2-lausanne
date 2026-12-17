@@ -22,6 +22,7 @@
   --a:#ffb700;--a1:rgba(255,183,0,.09);--a2:rgba(255,183,0,.24);
   --r:#ff3355;--r1:rgba(255,51,85,.09);--r2:rgba(255,51,85,.24);
   --b:#4d8fff;--b1:rgba(77,143,255,.09);--b2:rgba(77,143,255,.24);
+  --o:#ff8a3d;--o1:rgba(255,138,61,.10);--o2:rgba(255,138,61,.28);
   --y:#f5c400;--y1:rgba(245,196,0,.09);--y2:rgba(245,196,0,.24);
   --rad:12px;--radL:16px;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
@@ -222,27 +223,47 @@ input,textarea{font-family:inherit;touch-action:manipulation}
 
 /* ── Colis à remettre ── */
 .pk-q{flex:1;height:50px;background:var(--s1);border:1px solid var(--rim2);border-radius:var(--rad);color:var(--txt);font-size:16px;padding:0 14px;outline:none;font-family:inherit;min-width:0}
-.pk-q:focus{border-color:var(--a)}
+.pk-q:focus{border-color:var(--o)}
 .pk-res{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .pk-r{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:var(--s1);border:1px solid var(--rim2);border-radius:var(--rad);padding:10px 12px;color:var(--txt);font-family:inherit;cursor:pointer;touch-action:manipulation}
-.pk-r:active{background:var(--a1)}
+.pk-r:active{background:var(--o1)}
 .pk-r.in{opacity:.45}
-.pk-n{font-family:'Unbounded',sans-serif;font-weight:900;font-size:18px;color:var(--a);min-width:46px}
+.pk-n{font-family:'Unbounded',sans-serif;font-weight:900;font-size:18px;color:var(--o);min-width:46px}
 .pk-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .pk-t b{font-size:14px;font-weight:700}
 .pk-t span{font-size:12px;color:var(--sub)}
 .pk-t em{font-size:11px;font-style:normal;font-weight:700;color:var(--i)}
 .pk-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
-.pk-it{display:flex;align-items:center;gap:10px;background:var(--a1);border:2px solid var(--a);border-radius:var(--rad);padding:10px 12px}
+.pk-it{display:flex;align-items:center;gap:10px;background:var(--o1);border:2px solid var(--o);border-radius:var(--rad);padding:10px 12px}
 .pk-it.del{background:var(--i1);border-color:var(--i);opacity:.7}
 .pk-it.del .pk-n{color:var(--i)}
-.pk-b{height:46px;min-width:84px;border-radius:10px;border:2px solid var(--a);background:transparent;color:var(--a);font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.pk-b{height:46px;min-width:84px;border-radius:10px;border:2px solid var(--o);background:transparent;color:var(--o);font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;touch-action:manipulation}
 .pk-it.del .pk-b{border-color:var(--i);color:var(--i)}
 .pk-x{height:46px;width:46px;border-radius:10px;border:1px solid var(--rim2);background:var(--s1);color:var(--sub);font-size:18px;cursor:pointer;touch-action:manipulation}
 .pk-x.arm{border-color:#ff3860;color:#ff3860;font-size:12px;font-weight:700}
-.pk-bub{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:999px;background:var(--a1);border:2px solid var(--a);color:var(--a);font-weight:700;font-size:13px;touch-action:manipulation}
+.pk-bub{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:999px;background:var(--o1);border:2px solid var(--o);color:var(--o);font-weight:700;font-size:13px;touch-action:manipulation}
 .pk-bub.ok{background:var(--i1);border-color:var(--i);color:var(--i)}
-.pk-hd{font-size:12px;font-weight:700;color:var(--a);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 0}
+.pk-hd{font-size:12px;font-weight:700;color:var(--o);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 0}
+
+.pk-q{height:56px;font-size:17px;font-weight:500;background:var(--s2);border:2px solid var(--o);padding:0 16px}
+.pk-q::placeholder{color:#a89078;opacity:1}
+.pk-q:focus{box-shadow:0 0 0 3px var(--o2)}
+.pk-list{gap:5px;margin-top:8px}
+.pk-it{gap:8px;padding:6px 9px;border-width:1.5px}
+.pk-n{font-size:15px;min-width:38px}
+.pk-t b{font-size:13px}
+.pk-t span{font-size:11px}
+.pk-b{height:36px;min-width:76px;font-size:12px;border-width:1.5px}
+.pk-x{height:36px;width:36px;font-size:15px}
+.pk-r{padding:7px 10px;gap:8px}
+.pk-res{gap:5px}
+.pk-bub{border-width:1.5px}
+/* ── Encadrés de la page Config ── */
+.cfg-box{border:2px solid var(--c);background:var(--c1);border-radius:16px;padding:14px 13px 13px;margin-bottom:14px}
+.cfg-box>.lbl{color:var(--c);font-size:13px;margin-top:0}
+.cb-sp{--c:var(--y);--c1:var(--y1)}
+.cb-pk{--c:var(--o);--c1:var(--o1)}
+.cb-i{--c:var(--i);--c1:var(--i1)}
 </style>
 </head>
 <body>
@@ -264,6 +285,7 @@ input,textarea{font-family:inherit;touch-action:manipulation}
 </div>
 
 <div class="pg on" id="pg-cfg">
+<div class="cfg-box cb-sp">
   <div class="lbl">Stops spéciaux K / V</div>
   <p class="hint">Sélectionner les stops qui peuvent avoir Kühne (K) ou LaborVets (V).</p>
   <div class="add-row">
@@ -277,8 +299,9 @@ input,textarea{font-family:inherit;touch-action:manipulation}
   </div>
   <button class="btn br" style="font-size:11px;height:36px;margin-top:8px;width:100%" onclick="clearAllSp()">🗑 Tout désélectionner</button>
 
-  <div class="hdiv"></div>
+</div>
 
+<div class="cfg-box cb-pk">
   <div class="lbl">📦 Colis à remettre</div>
   <p class="hint">Chercher par ville, nom ou adresse (ou taper le n°), puis toucher le stop. Le colis reste en mémoire jusqu'à ce que tu le marques « Déposé ».</p>
   <div class="add-row">
@@ -287,8 +310,9 @@ input,textarea{font-family:inherit;touch-action:manipulation}
   <div class="pk-res" id="pk-res"></div>
   <div class="pk-list" id="pk-cfg"></div>
 
-  <div class="hdiv"></div>
+</div>
 
+<div class="cfg-box cb-i">
   <div class="lbl">Tournée du jour (copier-coller)</div>
   <p class="hint">Coller la liste Excel ou WhatsApp — les numéros sont extraits automatiquement.</p>
   <textarea class="ta" id="ta-tour" rows="8"
@@ -302,7 +326,9 @@ input,textarea{font-family:inherit;touch-action:manipulation}
     <button class="btn bi" style="flex:2" onclick="confirmTour()">Démarrer →</button>
   </div>
 
-  <div class="hdiv"></div>
+</div>
+
+
   <button class="btn br bw" onclick="newTour()">🗑 Nouvelle tournée</button>
 </div>
 
