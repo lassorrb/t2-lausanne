@@ -1110,7 +1110,7 @@ function pkDel(id){
 function pkItems(withDel){
   const ids=Object.keys(parcels).map(Number).filter(id=>SM[id]);
   const inT=id=>tourStops.has(id)||special.has(id);
-  ids.sort((a,b)=>(parcels[a]-parcels[b])||((inT(b)?1:0)-(inT(a)?1:0))||(a-b));
+  ids.sort((a,b)=>a-b);
   return ids.map(id=>{
     const s=SM[id], d=!!parcels[id];
     return '<div class="pk-it'+(d?' del':'')+'"><span class="pk-n">'+id+'</span>'
