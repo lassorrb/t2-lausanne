@@ -219,6 +219,30 @@ input,textarea{font-family:inherit;touch-action:manipulation}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .hdiv{height:1px;background:var(--rim);margin:13px 0}
 .gap{height:8px}
+
+/* ── Colis à remettre ── */
+.pk-q{flex:1;height:50px;background:var(--s1);border:1px solid var(--rim2);border-radius:var(--rad);color:var(--txt);font-size:16px;padding:0 14px;outline:none;font-family:inherit;min-width:0}
+.pk-q:focus{border-color:var(--a)}
+.pk-res{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.pk-r{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:var(--s1);border:1px solid var(--rim2);border-radius:var(--rad);padding:10px 12px;color:var(--txt);font-family:inherit;cursor:pointer;touch-action:manipulation}
+.pk-r:active{background:var(--a1)}
+.pk-r.in{opacity:.45}
+.pk-n{font-family:'Unbounded',sans-serif;font-weight:900;font-size:18px;color:var(--a);min-width:46px}
+.pk-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.pk-t b{font-size:14px;font-weight:700}
+.pk-t span{font-size:12px;color:var(--sub)}
+.pk-t em{font-size:11px;font-style:normal;font-weight:700;color:var(--i)}
+.pk-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.pk-it{display:flex;align-items:center;gap:10px;background:var(--a1);border:2px solid var(--a);border-radius:var(--rad);padding:10px 12px}
+.pk-it.del{background:var(--i1);border-color:var(--i);opacity:.7}
+.pk-it.del .pk-n{color:var(--i)}
+.pk-b{height:46px;min-width:84px;border-radius:10px;border:2px solid var(--a);background:transparent;color:var(--a);font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.pk-it.del .pk-b{border-color:var(--i);color:var(--i)}
+.pk-x{height:46px;width:46px;border-radius:10px;border:1px solid var(--rim2);background:var(--s1);color:var(--sub);font-size:18px;cursor:pointer;touch-action:manipulation}
+.pk-x.arm{border-color:#ff3860;color:#ff3860;font-size:12px;font-weight:700}
+.pk-bub{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:999px;background:var(--a1);border:2px solid var(--a);color:var(--a);font-weight:700;font-size:13px;touch-action:manipulation}
+.pk-bub.ok{background:var(--i1);border-color:var(--i);color:var(--i)}
+.pk-hd{font-size:12px;font-weight:700;color:var(--a);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -255,6 +279,16 @@ input,textarea{font-family:inherit;touch-action:manipulation}
 
   <div class="hdiv"></div>
 
+  <div class="lbl">📦 Colis à remettre</div>
+  <p class="hint">Chercher par ville, nom ou adresse (ou taper le n°), puis toucher le stop. Le colis reste en mémoire jusqu'à ce que tu le marques « Déposé ».</p>
+  <div class="add-row">
+    <input class="pk-q" id="pk-q" type="text" placeholder="Ville, nom, adresse ou n°…" autocomplete="off" autocapitalize="off" oninput="pkSearch()"/>
+  </div>
+  <div class="pk-res" id="pk-res"></div>
+  <div class="pk-list" id="pk-cfg"></div>
+
+  <div class="hdiv"></div>
+
   <div class="lbl">Tournée du jour (copier-coller)</div>
   <p class="hint">Coller la liste Excel ou WhatsApp — les numéros sont extraits automatiquement.</p>
   <textarea class="ta" id="ta-tour" rows="8"
@@ -284,6 +318,7 @@ input,textarea{font-family:inherit;touch-action:manipulation}
     <button class="btn bi" style="flex:1" onclick="mapsAll()">🗺 GPS Tournée</button>
     <button class="btn ba" id="btn-next" onclick="suivant()">Suivant →</button>
   </div>
+  <div id="pk-tour"></div>
   <div class="lbl" id="tour-lbl">Stops</div>
   <div class="rcards" id="rcards"></div>
 </div>
@@ -440,6 +475,7 @@ let special   = new Set();
 let tourStops = new Set();
 let dat       = {};
 let done      = new Set();
+let parcels   = {};   /* id -> true si déjà déposé */
 let gridOpen  = false;
 
 function D(id){
@@ -466,6 +502,7 @@ function init(){
   document.getElementById('ta-tour').addEventListener('input',onTourInput);
   loadSpecial();
   loadState();
+  loadPk(); renderPk();
   renderHist();
   document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 }
@@ -601,6 +638,8 @@ function newTour(){
   }
   clearTimeout(_newTourTimer);_newTourPending=false;
   tourStops.clear(); dat={}; done.clear();
+  Object.keys(parcels).forEach(k=>{ if(parcels[k]) delete parcels[k]; });
+  savePk(); renderPk();
   badge(); saveState(); renderTourIfOpen();
   toast('✓ Nouvelle tournée prête');
 }
@@ -635,6 +674,7 @@ function suivant(){
    RENDER TOURNÉE
 ════════════════════════════════════════════════════ */
 function renderTour(){
+  renderPk();
   const stops=allStops();
   const pending=stops.filter(s=>!done.has(s.id));
   document.getElementById('tour-lbl').textContent=stops.length+' stop(s) aujourd\'hui';
@@ -702,6 +742,7 @@ function renderTour(){
     const rowGP='<div class="lrow'+dis+'"><div class="lic li-gp">❄️</div><div class="lnm"><span>gefrost</span><b class="ca">Probe GP</b></div><button class="cbtn" onclick="chg('+s.id+',\'gp\',-1)">−</button><div class="cval cv-gp'+((d.gp||0)===0?' z':'')+'" id="cv-gp-'+s.id+'">'+( d.gp||0)+'</div><button class="cbtn" onclick="chg('+s.id+',\'gp\',1)">+</button></div>';
     const rowKP='<button class="kp-btn'+(d.kp?' on':'')+'" onclick="togKP('+s.id+')">KP — Keine Probe</button>';
 
+    const pkHtml=(s.id in parcels)?'<div class="pk-bub'+(parcels[s.id]?' ok':'')+'" onclick="event.stopPropagation();pkTog('+s.id+')">'+(parcels[s.id]?'✓ Colis déposé':'📦 Colis à déposer')+'</div>':'';
     const noteHtml=s.note?'<div class="rc-addr" style="color:var(--a)">💡 '+s.note.slice(0,55)+(s.note.length>55?'…':'')+'</div>':'';
 
     const card=document.createElement('div');
@@ -716,6 +757,7 @@ function renderTour(){
       +'<div class="rc-name">'+s.n+'</div>'
       +'<div class="rc-addr">'+s.a+'</div>'
       +noteHtml
+      +pkHtml
       +'<div class="rc-stags">'+tags+'</div>'
       +'</div>'
       +'<div class="rc-right">'
@@ -993,6 +1035,72 @@ function clearHist(){
   localStorage.removeItem('t2laushist');
   renderHist();
   toast('Historique effacé');
+}
+
+/* ════════════════════════════════════════════════════
+   COLIS À REMETTRE
+════════════════════════════════════════════════════ */
+function savePk(){ try{localStorage.setItem('t2lauspk',JSON.stringify(parcels));}catch(e){} }
+function loadPk(){
+  try{ const o=JSON.parse(localStorage.getItem('t2lauspk')||'{}'); parcels=(o&&typeof o==='object'&&!Array.isArray(o))?o:{}; }
+  catch(e){ parcels={}; }
+}
+function pkNorm(x){ return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function pkEsc(x){ return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function pkSearch(){
+  const box=document.getElementById('pk-res');
+  const q=pkNorm(document.getElementById('pk-q').value.trim());
+  if(!q){ box.innerHTML=''; return; }
+  const words=q.split(/\s+/).filter(Boolean);
+  const hits=STOPS.filter(s=>String(s.id)===q||words.every(w=>pkNorm(s.n+' '+s.a).includes(w)))
+    .sort((a,b)=>(String(b.id)===q)-(String(a.id)===q)).slice(0,10);
+  if(!hits.length){ box.innerHTML='<span style="font-size:12px;color:var(--sub)">Aucun stop trouvé.</span>'; return; }
+  box.innerHTML=hits.map(s=>{
+    const has=Object.prototype.hasOwnProperty.call(parcels,s.id)&&!parcels[s.id];
+    return '<button class="pk-r'+(has?' in':'')+'" onclick="pkAdd('+s.id+')"><span class="pk-n">'+s.id+'</span>'
+      +'<span class="pk-t"><b>'+pkEsc(s.n)+'</b><span>'+pkEsc(s.a)+'</span>'+(has?'<em>déjà dans la liste</em>':'')+'</span></button>';
+  }).join('');
+}
+function pkAdd(id){
+  if(parcels[id]===false){ toast('Déjà dans la liste'); return; }
+  parcels[id]=false; savePk();
+  document.getElementById('pk-q').value=''; document.getElementById('pk-res').innerHTML='';
+  renderPk(); renderTourIfOpen();
+  toast(tourStops.has(id)||special.has(id)?'📦 Colis ajouté — stop '+id+' (dans la tournée)':'📦 Colis ajouté — stop '+id+' (pas dans la tournée du jour)');
+}
+function pkTog(id){
+  if(!(id in parcels)) return;
+  parcels[id]=!parcels[id]; savePk(); renderPk(); renderTourIfOpen();
+  toast(parcels[id]?'✓ Colis déposé — stop '+id:'Colis remis à déposer — stop '+id);
+}
+let _pkArm=null,_pkTimer;
+function pkDel(id){
+  if(_pkArm!==id){
+    _pkArm=id; clearTimeout(_pkTimer); _pkTimer=setTimeout(()=>{_pkArm=null;renderPk();},3000);
+    renderPk(); return;
+  }
+  clearTimeout(_pkTimer); _pkArm=null;
+  delete parcels[id]; savePk(); renderPk(); renderTourIfOpen(); toast('Colis supprimé — stop '+id);
+}
+function pkItems(withDel){
+  const ids=Object.keys(parcels).map(Number).filter(id=>SM[id]);
+  const inT=id=>tourStops.has(id)||special.has(id);
+  ids.sort((a,b)=>(parcels[a]-parcels[b])||((inT(b)?1:0)-(inT(a)?1:0))||(a-b));
+  return ids.map(id=>{
+    const s=SM[id], d=!!parcels[id];
+    return '<div class="pk-it'+(d?' del':'')+'"><span class="pk-n">'+id+'</span>'
+      +'<span class="pk-t"><b>'+pkEsc(s.n)+'</b><span>'+pkEsc(s.a)+'</span>'+(inT(id)?'<em>📍 dans la tournée du jour</em>':'')+'</span>'
+      +'<button class="pk-b" onclick="pkTog('+id+')">'+(d?'✓ Déposé':'Déposé ?')+'</button>'
+      +(withDel?'<button class="pk-x'+(_pkArm===id?' arm':'')+'" onclick="pkDel('+id+')">'+(_pkArm===id?'Sûr ?':'✕')+'</button>':'')
+      +'</div>';
+  }).join('');
+}
+function renderPk(){
+  const n=Object.keys(parcels).filter(id=>SM[id]).length;
+  const np=Object.keys(parcels).filter(id=>SM[id]&&!parcels[id]).length;
+  const cfg=document.getElementById('pk-cfg'), tr=document.getElementById('pk-tour');
+  if(cfg) cfg.innerHTML=n?pkItems(true):'<span style="font-size:12px;color:var(--sub)">Aucun colis en attente.</span>';
+  if(tr)  tr.innerHTML=n?'<div class="pk-hd">📦 Colis à remettre ('+np+')</div><div class="pk-list" style="margin-bottom:10px">'+pkItems(false)+'</div>':'';
 }
 
 /* ════════════════════════════════════════════════════
