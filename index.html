@@ -377,6 +377,10 @@ input,textarea{font-family:inherit;touch-action:manipulation}
   <button class="btn bw" onclick="copySpec()" style="height:54px;font-size:14px;margin-bottom:9px;background:var(--k);color:#000">
     📋 Copier résumé Labos spéciaux
   </button>
+  <button class="btn bw" onclick="copyCheck()" style="height:54px;font-size:14px;margin-bottom:9px;background:transparent;border:2px solid var(--a);color:var(--a)">
+    🔍 Copier pour contrôle
+  </button>
+  <p class="hint" style="margin:0 0 6px">Tous les stops de la tournée IDEXX, même ceux sans saisie (<b>?</b>) — à coller avec le PDF pour vérifier que rien ne manque.</p>
 
   <div class="hdiv"></div>
   <div class="det-list" id="det-list"></div>
@@ -999,6 +1003,22 @@ function copyIdexx(){
   const txt=waTextIdexx();
   if(!txt){ toast('Rien à copier'); return; }
   _copyText(txt,'✓ Résumé IDEXX copié !');
+}
+function checkText(){
+  const ids=[...tourStops].sort((a,b)=>a-b).filter(id=>SM[id]);
+  if(!ids.length) return '';
+  const lines=ids.map(id=>{
+    const d=dat[id]||{i:0,gp:0,kp:false};
+    if(d.kp) return id+'/kp';
+    const p=[]; if((d.i||0)>0) p.push(''+d.i); if((d.gp||0)>0) p.push('gp'+d.gp);
+    return id+'/'+(p.length?p.join('/'):'?');
+  });
+  return 'Contrôle IDEXX — '+ids.length+' stops\n'+lines.join('\n');
+}
+function copyCheck(){
+  const txt=checkText();
+  if(!txt){ toast('Aucun stop dans la tournée'); return; }
+  _copyText(txt,'✓ Contrôle copié !');
 }
 function copySpec(){
   const txt=waTextSpec();
